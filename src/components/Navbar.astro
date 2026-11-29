@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '../data/portfolio';
+import CommandPalette from './CommandPalette.jsx';
 
 export interface Props {
   activeNav?: string;
@@ -42,6 +43,7 @@ const navItems = [
     </ul>
 
     <div class="nav-actions">
+      <CommandPalette client:idle />
       <a
         href="/resume"
         class:list={['btn btn-primary btn-sm', { 'is-active-btn': activeNav === 'resume' }]}

@@ -77,6 +77,18 @@ export default function ScrollChoreography() {
           );
         }
       });
+
+      // Subtle cursor-following monochrome sheen on project cards (desktop fine pointer only)
+      if (window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.project-card').forEach((card) => {
+          const onMove = (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--sheen-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--sheen-y', `${e.clientY - rect.top}px`);
+          };
+          card.addEventListener('pointermove', onMove, { passive: true });
+        });
+      }
     })();
 
     return () => {

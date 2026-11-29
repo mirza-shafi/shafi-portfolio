@@ -137,9 +137,10 @@ export default function ScrollScene3D() {
         knotWire.scale.setScalar(1.022);
         heroGroup.add(knotWire);
 
-        // Precision orbital ring framing the sculpture
+        // Precision orbital ring + 3 orbiting satellite micro-spheres
         const ringGeo = new THREE.TorusGeometry(1.88, 0.008, 12, 120);
-        geometries.push(ringGeo);
+        const satGeo = new THREE.SphereGeometry(0.055, 16, 16);
+        geometries.push(ringGeo, satGeo);
 
         const ringMat = new THREE.MeshStandardMaterial({
           color: 0x71717a,
@@ -148,10 +149,23 @@ export default function ScrollScene3D() {
           transparent: true,
           opacity: 0,
         });
-        materials.push(ringMat);
+        const satMat = new THREE.MeshStandardMaterial({
+          color: 0x18181b,
+          metalness: 0.85,
+          roughness: 0.2,
+          transparent: true,
+          opacity: 0,
+        });
+        materials.push(ringMat, satMat);
 
         const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
         orbitalRing.rotation.set(Math.PI * 0.36, Math.PI * 0.14, 0);
+        for (let s = 0; s < 3; s++) {
+          const angle = (s / 3) * Math.PI * 2;
+          const sat = new THREE.Mesh(satGeo, satMat);
+          sat.position.set(Math.cos(angle) * 1.88, Math.sin(angle) * 1.88, 0);
+          orbitalRing.add(sat);
+        }
         heroGroup.add(orbitalRing);
 
         /* ── STAGE 2: About — Dynamic 3D Mathematical Particle Network ── */
@@ -358,7 +372,7 @@ export default function ScrollScene3D() {
         // Smooth initial Hero sculpture reveal with realistic sculptural presence
         gsap.to(brushedSilverMat, { opacity: 0.42, duration: 1.15, ease: 'power2.out' });
         gsap.to(graphiteWireMat, { opacity: 0.32, duration: 1.25, ease: 'power2.out' });
-        gsap.to(ringMat, { opacity: 0.55, duration: 1.35, ease: 'power2.out' });
+        gsap.to([ringMat, satMat], { opacity: 0.65, duration: 1.35, ease: 'power2.out' });
         gsap.from(heroGroup.scale, {
           x: 0.82,
           y: 0.82,
@@ -436,7 +450,7 @@ export default function ScrollScene3D() {
               scrollTrigger: { trigger: aboutEl, start: 'top 85%', end: 'bottom 35%', scrub: 1.05 },
             });
             aboutTl
-              .to([brushedSilverMat, graphiteWireMat, ringMat], { opacity: 0, duration: 0.32 }, 0)
+              .to([brushedSilverMat, graphiteWireMat, ringMat, satMat], { opacity: 0, duration: 0.32 }, 0)
               .to(particleMat, { opacity: 0.72, duration: 0.35 }, 0.08)
               .to(networkLineMat, { opacity: 0.28, duration: 0.4 }, 0.12)
               .to(state, { morph: 1, duration: 0.72 }, 0.08)
@@ -524,22 +538,30 @@ export default function ScrollScene3D() {
         document.addEventListener('visibilitychange', handleVisibility);
 
         let prevAssemble = -1;
+        let lastScrollY = window.scrollY;
+        let scrollVelocity = 0;
         const clock = new THREE.Clock();
 
         const render = () => {
           if (disposed || isHidden) return;
           const elapsed = clock.getElapsedTime();
 
-          // Smooth idle sculptural motion
-          knotMesh.rotation.z = elapsed * 0.12;
-          knotWire.rotation.z = elapsed * 0.12;
-          orbitalRing.rotation.z = -elapsed * 0.18;
-          outerGyro.rotation.z = elapsed * 0.14;
-          innerGyro.rotation.x = -elapsed * 0.16;
-          coreOcta.rotation.y = elapsed * 0.22;
-          coreOctaWire.rotation.y = elapsed * 0.22;
-          icoSolid.rotation.y = elapsed * 0.09;
-          icoWire.rotation.y = elapsed * 0.09;
+          // Smooth scroll-velocity rotational momentum (coasts cleanly back to calm)
+          const currentY = window.scrollY;
+          const delta = Math.max(-60, Math.min(60, currentY - lastScrollY));
+          lastScrollY = currentY;
+          scrollVelocity += (delta * 0.0025 - scrollVelocity) * 0.08;
+
+          // Smooth idle sculptural motion + velocity momentum
+          knotMesh.rotation.z = elapsed * 0.12 + scrollVelocity * 2.2;
+          knotWire.rotation.z = elapsed * 0.12 + scrollVelocity * 2.2;
+          orbitalRing.rotation.z = -elapsed * 0.22 - scrollVelocity * 3.5;
+          outerGyro.rotation.z = elapsed * 0.14 + scrollVelocity * 2.4;
+          innerGyro.rotation.x = -elapsed * 0.16 - scrollVelocity * 2.0;
+          coreOcta.rotation.y = elapsed * 0.22 + scrollVelocity * 3.0;
+          coreOctaWire.rotation.y = elapsed * 0.22 + scrollVelocity * 3.0;
+          icoSolid.rotation.y = elapsed * 0.09 + scrollVelocity * 1.8;
+          icoWire.rotation.y = elapsed * 0.09 + scrollVelocity * 1.8;
 
           // Subtle desktop pointer parallax
           rig.rotation.y += (state.pointerX * 0.09 - rig.rotation.y) * 0.045;
