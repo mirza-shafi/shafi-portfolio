@@ -73,8 +73,7 @@ export const siteConfig = {
   linkedinUrl: 'https://www.linkedin.com/in/mirza-shafi/',
   nairoChatUrl: 'https://nairochat.com/',
   whatsappUrl: 'https://wa.me/8801938820835',
-  profileImage:
-    'https://pub-2e228f0de4e14489b5acc58b8a133c05.r2.dev/project%20picture/shafi_formal_picture.jpg',
+  profileImage: '/images/shafi-portrait.webp',
   seo: {
     defaultTitle: 'Mirza Md. Shafi Uddin | AI & Software Engineer',
     defaultDescription:

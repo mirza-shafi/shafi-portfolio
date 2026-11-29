@@ -145,18 +145,19 @@ export default function HeroMotion({ siteConfig, defaultResume, heroAchievements
             </motion.div>
 
             <motion.div
-              className="hero-photo-card"
-              initial={{ opacity: 0, scale: 0.97, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.16, ease: MOTION_EASE }}
+              className="hero-portrait-wrap"
+              initial={{ opacity: 0, y: 14, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.14, ease: MOTION_EASE }}
             >
-              <div className="hero-photo-frame">
+              <div className="hero-portrait-blend">
                 <img
                   src={siteConfig.profileImage}
                   alt="Mirza Md. Shafi Uddin — AI and Software Engineer"
-                  className="hero-photo"
-                  width="320"
-                  height="400"
+                  className="hero-portrait-img"
+                  width="495"
+                  height="639"
+                  decoding="async"
                   fetchPriority="high"
                 />
               </div>
