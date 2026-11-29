@@ -5,7 +5,9 @@ import ContactForm from '../components/ContactForm.jsx';
 import HeroMotion from '../components/motion/HeroMotion.jsx';
 import TechMarquee from '../components/motion/TechMarquee.astro';
 import ExperienceTimeline from '../components/motion/ExperienceTimeline.jsx';
-import NairoChatReveal from '../components/motion/NairoChatReveal.jsx';
+import ScrollScene3D from '../components/three/ScrollScene3D.jsx';
+import NairoChatStage3D from '../components/three/NairoChatStage3D.jsx';
+import ScrollChoreography from '../components/three/ScrollChoreography.jsx';
 import {
   siteConfig,
   heroAchievements,
@@ -30,6 +32,10 @@ const featuredProjects = projects.filter((p) => p.featured && !p.isFlagship);
   activeNav="home"
 >
   <div id="top"></div>
+
+  {/* ── PERSISTENT SCROLL-DRIVEN 3D WEBGL SCENE & GSAP CHOREOGRAPHY ── */}
+  <ScrollScene3D client:idle />
+  <ScrollChoreography client:idle />
 
   {/* ── 2. HERO SECTION (Interactive Dot Grid + Blur/Stagger Reveal) ── */}
   <HeroMotion
@@ -144,7 +150,7 @@ const featuredProjects = projects.filter((p) => p.featured && !p.isFlagship);
         </div>
 
         <div class="flagship-stage">
-          <NairoChatReveal
+          <NairoChatStage3D
             client:visible
             screenshot={nairoChatData.screenshot}
             alt={nairoChatData.screenshotAlt}
@@ -374,9 +380,9 @@ const featuredProjects = projects.filter((p) => p.featured && !p.isFlagship);
   {/* ── 11. CONTACT SECTION ── */}
   <section class="section" id="contact">
     <div class="container">
-      <div class="section-header-stack" data-reveal>
+      <div class="section-header-stack">
         <span class="section-eyebrow">09 / Contact</span>
-        <h2 class="section-title">Let's Build Something Meaningful</h2>
+        <h2 class="section-title">Let's build something meaningful.</h2>
         <p class="section-lead">
           I am interested in opportunities where I can contribute to intelligent systems, scalable software, and impactful product development. Feel free to reach out regarding engineering roles, technical collaborations, or innovative AI projects.
         </p>

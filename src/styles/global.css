@@ -982,7 +982,7 @@ button, input, textarea, select {
 
 /* ── Flagship Product: NairoChat Showcase ── */
 .flagship-section {
-  background-color: var(--bg);
+  background-color: transparent;
 }
 
 .flagship-shell {
@@ -1833,4 +1833,165 @@ button, input, textarea, select {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   PERSISTENT 3D WEBGL LAYER & APPLE-INSPIRED 3D PRODUCT STAGE
+   ═══════════════════════════════════════════════════════════════ */
+.global-webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep sections transparent where the persistent 3D canvas connects them */
+.hero-section,
+#about,
+#experience,
+#contact {
+  background-color: transparent;
+}
+
+.nairochat-stage-3d {
+  perspective: 1400px;
+  position: relative;
+}
+
+.nairochat-browser-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow: 0 24px 60px rgba(24, 24, 27, 0.08);
+}
+
+.nairochat-floating-panels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.nairochat-float-card {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.float-card-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.nairochat-float-card p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .nairochat-floating-panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ── Editorial Polish: Selection, Scroll Telemetry HUD & 3D Tilt Shadow ── */
+::selection {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+.scroll-telemetry-pill {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-num {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.telemetry-sep {
+  color: var(--border-strong);
+}
+
+.telemetry-label {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.telemetry-pct {
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.nairochat-browser-3d {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+
+.nairochat-browser-3d .flagship-img-clip img {
+  transition: transform 280ms var(--ease-out);
+  transform: perspective(1200px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+}
+
+.nairochat-stage-shadow {
+  height: 22px;
+  width: 88%;
+  margin: -6px auto 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 24, 27, 0.14) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .scroll-telemetry-pill {
+    display: none;
+  }
+}
+
+
+/* Prevent CSS transform transitions from fighting GSAP ScrollTrigger 60fps scrubs */
+.project-card.is-gsap-scrub {
+  transition: border-color 200ms ease, box-shadow 220ms ease;
+}
+.project-card.is-gsap-scrub:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
