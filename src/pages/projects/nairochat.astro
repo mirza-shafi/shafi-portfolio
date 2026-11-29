@@ -1,0 +1,270 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NairoChatReveal from '../../components/motion/NairoChatReveal.jsx';
+import { nairoChatData, siteConfig } from '../../data/portfolio';
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: nairoChatData.name,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  url: nairoChatData.website,
+  description: nairoChatData.summary,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.name,
+    url: siteConfig.siteUrl,
+  },
+};
+---
+
+<Layout
+  title={`NairoChat Case Study | ${siteConfig.name}`}
+  description="Product and engineering overview of NairoChat — a multi-tenant AI-powered omnichannel CRM and sales automation SaaS built by Mirza Md. Shafi Uddin."
+  canonicalPath="/projects/nairochat"
+  ogImage={nairoChatData.screenshot}
+  ogType="article"
+  jsonLd={softwareSchema}
+  activeNav="projects"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">NairoChat</span>
+      </nav>
+
+      <div class="flagship-badges">
+        <span class="tag tag-accent">Flagship Product</span>
+        <span class="tag">{nairoChatData.projectType}</span>
+        <span class="tag">Status: {nairoChatData.status}</span>
+      </div>
+
+      <h1 class="hero-name" style="font-size: clamp(2rem, 3.6vw, 2.8rem);">{nairoChatData.name}</h1>
+      <p class="hero-role" style="margin-top: 6px;">{nairoChatData.subtitle}</p>
+      <p class="section-lead" style="max-width: 780px;">{nairoChatData.summary}</p>
+
+      <div class="flagship-actions">
+        <a
+          href={nairoChatData.website}
+          target="_blank"
+          rel="noreferrer"
+          class="btn btn-primary link-arrow"
+          data-track="nairochat_click"
+          data-track-label="case_study_hero"
+        >
+          Visit NairoChat <span class="arrow-ext" aria-hidden="true">↗</span>
+        </a>
+        <a href="/#contact" class="btn btn-secondary">
+          Get in Touch
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container case-study-grid">
+    <article class="case-content">
+      {/* 1. Product Overview & Screenshot */}
+      <section class="case-block" data-reveal>
+        <h2>1. Product Overview</h2>
+        <p>{nairoChatData.summary}</p>
+        <p>{nairoChatData.extendedSummary}</p>
+        <figure style="margin-top: 22px;">
+          <NairoChatReveal
+            client:visible
+            screenshot={nairoChatData.screenshot}
+            alt={nairoChatData.screenshotAlt}
+          />
+          <figcaption style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
+            NairoChat Unified Inbox — anonymized demo data showing multi-channel conversations across Instagram, Facebook, and WhatsApp alongside customer profiles, orders, notes, and history sync.
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* 2. Business Problem */}
+      <section class="case-block" data-reveal>
+        <h2>2. Business Problem</h2>
+        <p>
+          E-commerce and social commerce teams handle high volumes of daily inquiries across Facebook Messenger, Instagram DMs, post comments, and WhatsApp. Managing conversations manually across separate apps leads to missed leads, slow after-hours replies, inconsistent product answers, and fragmented order tracking.
+        </p>
+        <p>
+          Generic chatbot tools often lack integrated commerce workflows—such as local courier tracking and lead capture—or generate ungrounded AI responses that hurt customer trust.
+        </p>
+      </section>
+
+      {/* 3. Proposed Solution */}
+      <section class="case-block" data-reveal>
+        <h2>3. Solution</h2>
+        <p>
+          NairoChat unifies omnichannel messaging, grounded AI sales and support agents, a visual drag-and-drop workflow builder, CRM, product catalog management, and regional courier integrations inside one multi-tenant SaaS platform. Teams automate repetitive inquiries while escalating complex conversations smoothly to human agents.
+        </p>
+      </section>
+
+      {/* 4. Role & Responsibilities */}
+      <section class="case-block" data-reveal>
+        <h2>4. My Role &amp; Engineering Ownership</h2>
+        <p>
+          As <strong>{nairoChatData.role}</strong> at <strong>{nairoChatData.company}</strong>, I led end-to-end product design and full-stack software engineering:
+        </p>
+        <ul class="bullet-list">
+          <li>Designed and built a modular, multi-tenant backend using Python, FastAPI, PostgreSQL, Redis, and Docker.</li>
+          <li>Engineered grounded AI sales and support agents with knowledge base retrieval, product recommendations, and human handoff.</li>
+          <li>Built the React and TypeScript web application including the unified inbox, visual Flow Builder, and CRM panels.</li>
+          <li>Integrated Meta messaging channels, Meta Lead Ads, and regional courier services (Pathao, Steadfast, RedX).</li>
+          <li>Implemented multi-tenant isolation, role-based access control, webhook verification, and audit logging.</li>
+        </ul>
+        <p style="margin-top: 14px; font-size: 0.84rem; color: var(--text-muted); font-family: var(--font-mono);">
+          Note: NairoChat is commercial proprietary software. Internal system topology, source code, and confidential business logic are intentionally omitted from this public overview.
+        </p>
+      </section>
+
+      {/* 5. AI Capabilities */}
+      <section class="case-block" data-reveal>
+        <h2>5. AI &amp; Automation Capabilities</h2>
+        <p>
+          Implemented capabilities are clearly separated from planned roadmap milestones:
+        </p>
+        <div class="two-col-grid" style="margin-top: 16px;">
+          <div class="card">
+            <span class="tag tag-accent" style="margin-bottom: 10px;">Implemented</span>
+            <ul class="bullet-list" style="margin-top: 8px;">
+              {nairoChatData.aiImplemented.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag" style="margin-bottom: 10px;">Planned Roadmap</span>
+            <ul class="bullet-list" style="margin-top: 8px;">
+              {nairoChatData.aiPlanned.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Major Product Features */}
+      <section class="case-block" data-reveal>
+        <h2>6. Core Product Features</h2>
+        <div class="two-col-grid" style="margin-top: 14px;">
+          <div class="card">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 10px;">Omnichannel Messaging</h3>
+            <div class="tag-list" style="margin-bottom: 12px;">
+              {nairoChatData.omnichannelChannels.map((ch) => (
+                <span class:list={['tag', { 'tag-accent': ch.status === 'Implemented' }]}>
+                  {ch.name} · {ch.status}
+                </span>
+              ))}
+            </div>
+            <ul class="bullet-list">
+              {nairoChatData.omnichannelFeatures.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 10px;">Visual Workflow Automation</h3>
+            <ul class="bullet-list">
+              {nairoChatData.automationFeatures.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="card" style="grid-column: 1 / -1;">
+            <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 10px;">Commerce, CRM &amp; Regional Couriers</h3>
+            <ul class="bullet-list">
+              {nairoChatData.commerceFeatures.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Engineering Focus Areas */}
+      <section class="case-block" data-reveal>
+        <h2>7. Key Engineering Challenges Addressed</h2>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="card">
+            <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px;">Multi-Tenant Isolation &amp; Data Protection</h3>
+            <p style="margin-bottom: 0; font-size: 0.92rem;">
+              Enforcing strict tenant boundaries across customer conversations, role-based access control, encrypted channel credentials, and compliant data deletion workflows.
+            </p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px;">Real-Time Messaging &amp; Webhook Reliability</h3>
+            <p style="margin-bottom: 0; font-size: 0.92rem;">
+              Handling high-burst social commerce webhooks with signature verification, idempotency, and responsive real-time inbox delivery.
+            </p>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px;">Grounded AI Responses &amp; Human Handoff</h3>
+            <p style="margin-bottom: 0; font-size: 0.92rem;">
+              Grounding AI replies in verified product catalogs and business knowledge bases while escalating edge cases smoothly to human support teams.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Current Status */}
+      <section class="case-block" data-reveal>
+        <h2>8. Current Status</h2>
+        <p>
+          NairoChat is currently in <strong>{nairoChatData.status}</strong>, preparing for broader onboarding of e-commerce and social commerce businesses.
+        </p>
+      </section>
+    </article>
+
+    <aside class="case-sidebar" aria-label="Project metadata">
+      <div class="card">
+        <h3 style="font-size: 0.82rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px;">
+          Project Summary
+        </h3>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Role</span>
+          <span class="sidebar-val">{nairoChatData.role}</span>
+        </div>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Organization</span>
+          <span class="sidebar-val">{nairoChatData.company}</span>
+        </div>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Status</span>
+          <span class="sidebar-val">{nairoChatData.status}</span>
+        </div>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Type</span>
+          <span class="sidebar-val">Commercial SaaS</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 0.82rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px;">
+          Technologies
+        </h3>
+        <p class="meta-inline">{nairoChatData.technologies.join(' · ')}</p>
+      </div>
+
+      <a
+        href={nairoChatData.website}
+        target="_blank"
+        rel="noreferrer"
+        class="btn btn-primary w-full link-arrow"
+        data-track="nairochat_click"
+        data-track-label="case_study_sidebar"
+      >
+        Visit nairochat.com <span class="arrow-ext" aria-hidden="true">↗</span>
+      </a>
+      <a href="/projects" class="btn btn-secondary w-full">
+        ← All Projects
+      </a>
+    </aside>
+  </div>
+</Layout>

@@ -1,539 +1,476 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ThemeToggle from '../components/ThemeToggle.jsx';
-import VisitorCounter from '../components/VisitorCounter.jsx';
-import Carousel from '../components/Carousel.jsx';
-import Projects from '../components/Projects.jsx';
-
+import ProjectCard from '../components/ProjectCard.astro';
 import ContactForm from '../components/ContactForm.jsx';
-import '../styles/global.css';
+import HeroMotion from '../components/motion/HeroMotion.jsx';
+import TechMarquee from '../components/motion/TechMarquee.astro';
+import ExperienceTimeline from '../components/motion/ExperienceTimeline.jsx';
+import NairoChatReveal from '../components/motion/NairoChatReveal.jsx';
+import {
+  siteConfig,
+  heroAchievements,
+  aboutContent,
+  experiences,
+  nairoChatData,
+  projects,
+  skillCategories,
+  researchData,
+  educationList,
+  credentials,
+} from '../data/portfolio';
 
-const techs = [
-  { name: 'Python',      icon: 'https://cdn.simpleicons.org/python/3776AB' },
-  { name: 'PyTorch',     icon: 'https://cdn.simpleicons.org/pytorch/EE4C2C' },
-  { name: 'FastAPI',     icon: 'https://cdn.simpleicons.org/fastapi/009688' },
-  { name: 'LangChain',   icon: 'https://cdn.simpleicons.org/langchain/1C3C3C' },
-  { name: 'OpenAI',      icon: 'https://cdn.simpleicons.org/openai/74AA9C' },
-  { name: 'HuggingFace', icon: 'https://cdn.simpleicons.org/huggingface/FFD21E' },
-  { name: 'Ollama',      icon: 'https://cdn.simpleicons.org/ollama/ffffff' },
-  { name: 'Pinecone',    icon: 'https://cdn.simpleicons.org/pinecone/ffffff' },
-  { name: 'n8n',         icon: 'https://cdn.simpleicons.org/n8n/FF6D5A' },
-  { name: 'React',       icon: 'https://cdn.simpleicons.org/react/61DAFB' },
-  { name: 'Next.js',     icon: 'https://cdn.simpleicons.org/nextdotjs/ffffff' },
-  { name: 'Node.js',     icon: 'https://cdn.simpleicons.org/nodedotjs/339933' },
-  { name: 'PostgreSQL',  icon: 'https://cdn.simpleicons.org/postgresql/4169E1' },
-  { name: 'Docker',      icon: 'https://cdn.simpleicons.org/docker/2496ED' },
-];
-// Duplicate for seamless infinite marquee
-const marqueeItems = [...techs, ...techs];
+const defaultResume = siteConfig.resumes.find((r) => r.isDefault) ?? siteConfig.resumes[0];
+const featuredProjects = projects.filter((p) => p.featured && !p.isFlagship);
 ---
 
 <Layout
-  title="Shafi | AI & Software Engineer"
-  description="Mirza Shafi — AI & Software Engineer building intelligent systems, full-stack applications, LLM integrations, and scalable backend solutions."
+  title={siteConfig.seo.defaultTitle}
+  description={siteConfig.seo.defaultDescription}
+  canonicalPath="/"
+  activeNav="home"
 >
-  <div class="theme-wrapper" id="theme-wrapper">
+  <div id="top"></div>
 
-    {/* ── NAVBAR ── */}
-    <nav class="navbar">
-      <div class="nav-container">
-        <div class="nav-logo">
-          <span class="font-bold">Shafi</span>
-          <span class="text-muted hidden-mobile"> | AI & Software Engineer</span>
+  {/* ── 2. HERO SECTION (Interactive Dot Grid + Blur/Stagger Reveal) ── */}
+  <HeroMotion
+    client:load
+    siteConfig={siteConfig}
+    defaultResume={defaultResume}
+    heroAchievements={heroAchievements}
+  />
+
+  {/* ── SEAMLESS GRAYSCALE-TO-COLOR TECHNOLOGY MARQUEE ── */}
+  <TechMarquee />
+
+  {/* ── 3. ABOUT ME SECTION ── */}
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">01 / About</span>
+        <h2 class="section-title">Engineering Focus</h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-prose" data-reveal>
+          {aboutContent.paragraphs.map((para) => (
+            <p>{para}</p>
+          ))}
         </div>
-        <ul class="nav-links">
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#education">Education</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#skills">Skills</a></li>
 
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-        <div class="nav-actions flex gap-4 items-center">
-          <ThemeToggle client:load />
-          <a href="#contact" class="btn-primary" style="padding: 8px 16px; border-radius: 30px;">
-            Get In Touch
+        <div class="focus-ledger" aria-label="Core engineering focus areas">
+          {aboutContent.focusAreas.map((area, idx) => (
+            <div class="focus-row" data-reveal style={`--reveal-delay: ${idx * 55}ms;`}>
+              <span class="focus-num">0{idx + 1}</span>
+              <div>
+                <h3>{area.title}</h3>
+                <p>{area.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── 4. PROFESSIONAL EXPERIENCE (Progressive Vertical Timeline) ── */}
+  <section class="section" id="experience">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">02 / Experience</span>
+        <h2 class="section-title">Professional Experience</h2>
+      </div>
+
+      <ExperienceTimeline client:visible experiences={experiences} />
+    </div>
+  </section>
+
+  {/* ── 5. NAIROCHAT FLAGSHIP SHOWCASE ── */}
+  <section class="section flagship-section" id="nairochat">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <span class="section-eyebrow">03 / Flagship Product</span>
+          <h2 class="section-title">NairoChat</h2>
+        </div>
+        <a
+          href="/projects/nairochat"
+          class="inline-link link-arrow"
+          data-track="case_study_visit"
+          data-track-label="nairochat_header"
+        >
+          Read product overview <span class="arrow-right" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="flagship-shell" data-reveal>
+        <div class="flagship-header-band">
+          <div>
+            <div class="flagship-badges">
+              <span class="tag tag-accent">{nairoChatData.role} · {nairoChatData.company}</span>
+              <span class="tag">{nairoChatData.status}</span>
+            </div>
+            <h3 class="flagship-title">{nairoChatData.name}</h3>
+            <p class="flagship-subtitle">{nairoChatData.subtitle}</p>
+            <p class="flagship-meta-line">{nairoChatData.projectType}</p>
+          </div>
+
+          <div>
+            <p class="flagship-desc" style="margin-top: 0;">{nairoChatData.summary}</p>
+            <p class="flagship-desc">{nairoChatData.extendedSummary}</p>
+            <p class="meta-inline" style="margin-top: 16px;">
+              {nairoChatData.technologies.join(' · ')}
+            </p>
+            <div class="flagship-actions">
+              <a
+                href="/projects/nairochat"
+                class="btn btn-primary"
+                data-track="case_study_visit"
+                data-track-label="nairochat_flagship"
+              >
+                Explore Case Study
+              </a>
+              <a
+                href={nairoChatData.website}
+                target="_blank"
+                rel="noreferrer"
+                class="btn btn-secondary link-arrow"
+                data-track="nairochat_click"
+                data-track-label="flagship_showcase"
+              >
+                Visit nairochat.com <span class="arrow-ext" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flagship-stage">
+          <NairoChatReveal
+            client:visible
+            screenshot={nairoChatData.screenshot}
+            alt={nairoChatData.screenshotAlt}
+          />
+        </div>
+
+        <div class="flagship-pillars">
+          <div class="pillar-cell">
+            <h3>Omnichannel Inbox</h3>
+            <p>Unified customer messaging across Facebook Messenger, Instagram, and WhatsApp Business Cloud API.</p>
+          </div>
+          <div class="pillar-cell">
+            <h3>Grounded AI Agents</h3>
+            <p>Configurable sales &amp; support agents with business knowledge grounding, product recommendations, and human handoff.</p>
+          </div>
+          <div class="pillar-cell">
+            <h3>Visual Flow Builder</h3>
+            <p>Drag-and-drop workflow automation for comment triggers, lead capture, and conditional customer journeys.</p>
+          </div>
+          <div class="pillar-cell">
+            <h3>Commerce &amp; CRM</h3>
+            <p>Built-in customer profiles, order history, Meta Lead Ads sync, and Pathao / Steadfast / RedX courier tracking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── 6. FEATURED PROJECTS ── */}
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <span class="section-eyebrow">04 / Selected Work</span>
+          <h2 class="section-title">Featured Projects</h2>
+        </div>
+        <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+          <a href="/projects" class="inline-link link-arrow">
+            All projects ({projects.length}) <span class="arrow-right" aria-hidden="true">→</span>
+          </a>
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="social-link link-arrow"
+            data-track="github_click"
+            data-track-label="projects_header"
+          >
+            GitHub <span class="arrow-ext" aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
-    </nav>
 
-    <main class="main-content">
+      <div class="projects-grid projects-bento">
+        {featuredProjects.map((project, idx) => (
+          <ProjectCard project={project} index={idx} bentoWide={idx === 0} />
+        ))}
+      </div>
+    </div>
+  </section>
 
-      {/* ── HERO SECTION ── */}
-      <section class="hero-section hidden-animate" id="home">
-        <div class="hero-grid">
-          <div class="hero-text">
-            <h1 class="hero-title" id="typewriter-title" aria-label="Hello, I am MIRZA SHAFI"></h1>
-            <p class="hero-subtitle">
-              AI &amp; Software Engineer building <span class="highlight-text">intelligent AI systems</span>, <span class="highlight-text">full-stack web apps</span>, and <span class="highlight-text">LLM-powered backends</span> — from idea to production.
-            </p>
-            <div class="hero-buttons">
-              <a href="https://pub-2e228f0de4e14489b5acc58b8a133c05.r2.dev/cv/Mirza_Md_Shafi_Uddin_AI_Engineer_CV.pdf" target="_blank" rel="noreferrer" class="btn-outline">
-                Download CV
-              </a>
-              <a href="#contact" class="btn-primary">Get In Touch</a>
-              <VisitorCounter client:load />
-            </div>
-          </div>
+  {/* ── 7. TECHNICAL SKILLS — SPECIFICATION MATRIX ── */}
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">05 / Capabilities</span>
+        <h2 class="section-title">Technical Stack</h2>
+      </div>
 
-          <div class="hero-image-wrapper">
-            <img src="https://pub-2e228f0de4e14489b5acc58b8a133c05.r2.dev/project%20picture/shafi_formal_picture.jpg" alt="Mirza Shafi" class="hero-image" />
-            <div class="glow-effect behind-image"></div>
-          </div>
-        </div>
-
-        {/* Marquee — pure CSS, no JS needed */}
-        <div class="trusted-banner">
-          <p class="text-center text-muted mb-4 font-mono text-sm">Building with modern tools across the full stack</p>
-          <div class="marquee">
-            <div class="marquee-content">
-              {marqueeItems.map((tech, i) => (
-                <span class="marquee-item" key={i}>
-                  <img src={tech.icon} alt={tech.name} width="20" height="20" />
-                  {tech.name}
-                </span>
+      <div class="skills-matrix">
+        {skillCategories.map((group, idx) => (
+          <div class="skill-row" data-reveal style={`--reveal-delay: ${Math.min(idx, 6) * 45}ms;`}>
+            <h3 class="skill-category">{group.category}</h3>
+            <div class="skill-items">
+              {group.items.map((skill, i) => (
+                <>
+                  <span>{skill}</span>
+                  {i < group.items.length - 1 && (
+                    <span class="skill-item-sep" aria-hidden="true">/</span>
+                  )}
+                </>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
+    </div>
+  </section>
 
-      {/* ── ABOUT SECTION ── */}
-      <section class="section about-section hidden-animate" id="about">
-        <div class="about-container">
-          <p class="about-text">
-            AI Engineer & Backend Developer with 1+ year of experience building and
-            shipping LLM-powered applications, multi-agent systems, and production RAG
-            pipelines with hybrid search and cross-encoder reranking for high retrieval
-            accuracy. Specialized in end-to-end AI product development — from agentic
-            workflow automation (n8n, LangGraph, CrewAI) to scalable backend deployment
-            (FastAPI, Docker, vector databases) — consistently turning AI research into
-            reliable, production-ready business tools.
+  {/* ── 8. RESEARCH & THESIS ── */}
+  <section class="section" id="research">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div>
+          <span class="section-eyebrow">06 / Research &amp; Thesis</span>
+          <h2 class="section-title">Undergraduate Thesis</h2>
+        </div>
+        <a href="/research" class="inline-link link-arrow">
+          Read research details <span class="arrow-right" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="research-layout">
+        <div data-reveal>
+          <span class="tag tag-accent" style="margin-bottom: 12px;">{researchData.institution}</span>
+          <h3 class="research-title">{researchData.title}</h3>
+          <p class="research-meta">{researchData.status}</p>
+
+          {researchData.summary.map((para) => (
+            <p style="margin-top: 14px; color: var(--text-secondary); font-size: 0.96rem;">
+              {para}
+            </p>
+          ))}
+
+          <p class="meta-inline" style="margin-top: 18px;">
+            {researchData.focusAreas.join(' · ')}
           </p>
-          <div class="about-stats">
-            <div class="stat-item">
-              <span class="stat-number">1+</span>
-              <span class="stat-label">Years of experience</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">10+</span>
-              <span class="stat-label">Clients served</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── EXPERIENCE SECTION ── */}
-      <section class="section hidden-animate" id="experience">
-        <div class="section-header text-center">
-          <p class="badge font-mono text-accent">Career Path &amp; Skills</p>
-          <h2 class="section-title">Expertise &amp; Experience</h2>
         </div>
 
-        <div class="experience-layout">
-          {/* Left: Expertise */}
-          <div class="expertise-column">
-            <h3 class="column-title">My Expertise</h3>
-            <div class="expertise-list">
-
-              <div class="expertise-item">
-                <h4 class="expertise-title">AI Agents &amp; LLM Integrations</h4>
-                <ul class="expertise-bullets">
-                  <li>• Built hybrid-search RAG pipelines (BM25 + pgvector) with cross-encoder reranking for high-accuracy retrieval</li>
-                  <li>• Engineered stateful AI agents with tool-calling, conversational memory, and multi-step reasoning</li>
-                  <li>• Production experience with Groq Llama 3.3, Gemini, OpenAI, and LangChain/LangGraph</li>
-                </ul>
+        <div data-reveal style="--reveal-delay: 90ms;">
+          <p class="section-eyebrow" style="margin-bottom: 12px;">7 Cybersecurity Threat Areas</p>
+          <div class="topic-ledger">
+            {researchData.cybersecurityTopics.map((topic) => (
+              <div class="topic-row">
+                <strong>{topic.name}</strong>
+                <span>{topic.detail}</span>
               </div>
-
-              <div class="expertise-item">
-                <h4 class="expertise-title">Backend &amp; API Development</h4>
-                <ul class="expertise-bullets">
-                  <li>• Developed scalable APIs and webhooks using FastAPI and Node.js, deployed on Dockerized VPS infrastructure</li>
-                  <li>• Built async pipelines with Celery and Redis for high-throughput processing</li>
-                  <li>• Database design across PostgreSQL (pgvector) and MongoDB, optimized for production load</li>
-                </ul>
-              </div>
-
-              <div class="expertise-item">
-                <h4 class="expertise-title">AI Automation &amp; Integrations</h4>
-                <ul class="expertise-bullets">
-                  <li>• Built WhatsApp &amp; Messenger bots on Meta Cloud API with menu-first logic and LLM fallback</li>
-                  <li>• Designed n8n workflows for lead capture, CRM sync, and Facebook Lead Ads integration</li>
-                  <li>• Used Redis for webhook dedup/debounce and PostgreSQL for session tracking</li>
-                </ul>
-              </div>
-
-              <div class="expertise-item">
-                <h4 class="expertise-title">Full-Stack Development</h4>
-                <ul class="expertise-bullets">
-                  <li>• Built React/FastAPI applications end-to-end, with AI services integrated directly into the product</li>
-                  <li>• Shipped MERN-stack systems with role-based access and RAG-powered assistants</li>
-                  <li>• Maintained clean, scalable architecture across frontend, backend, and AI layers</li>
-                </ul>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Right: Timeline */}
-          <div class="timeline-column">
-            <h3 class="column-title">Professional Experience</h3>
-            <div class="timeline-container">
-
-              {/* ── Current position — Autofy Solution ── */}
-              <div class="timeline-item">
-                <div class="timeline-dot timeline-dot--active"></div>
-                <div class="timeline-content card-glass">
-                  <div class="flex-between flex-wrap gap-2">
-                    <h3 class="job-title">AI Engineer &amp; Backend Developer</h3>
-                    <span class="job-date font-mono text-muted text-sm badge-small">Jun 2026 – Present</span>
-                  </div>
-                  <div class="company-row">
-                    <p class="company-text text-accent font-medium mt-1">Autofy Solution</p>
-                    <span class="current-badge">● Current</span>
-                    <span class="company-location text-muted text-sm">Dhaka, Bangladesh</span>
-                  </div>
-                  <ul class="job-bullets">
-                    <li><strong>RAG Chatbot:</strong> Designed and deployed a production-grade RAG-based chatbot with hybrid retrieval pipelines and a vector database, grounding all responses in company-specific knowledge to deliver hallucination-free interactions.</li>
-                    <li><strong>AI Agent Integration:</strong> Integrated an autonomous AI agent fallback into live support workflows using n8n — when human agents are unavailable, the AI agent handles queries end-to-end for 24/7 coverage.</li>
-                    <li><strong>Lead &amp; Channel Automation:</strong> Built Facebook Lead capture and WhatsApp automation pipelines with n8n, incorporating rigorous API testing to ensure robust CRM routing and reduce response times by 90%.</li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* ── Mevrik ── */}
-              <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content card-glass">
-                  <div class="flex-between flex-wrap gap-2">
-                    <h3 class="job-title">AI Agent &amp; LLM Intern</h3>
-                    <span class="job-date font-mono text-muted text-sm badge-small">Dec 2025 – Feb 2026</span>
-                  </div>
-                  <div class="company-row">
-                    <p class="company-text text-accent font-medium mt-1">Mevrik</p>
-                    <span class="company-location text-muted text-sm">Dhaka, Bangladesh</span>
-                  </div>
-                  <ul class="job-bullets">
-                    <li><strong>Autonomous Agents:</strong> Designed, developed, and deployed 5+ autonomous AI agents and agentic workflows to automate CX pipelines, implementing stateful logic and tool-calling to eliminate 100% manual intervention.</li>
-                    <li><strong>LLM Optimisation:</strong> Refined prompt architectures and conversational memory frameworks, reducing hallucination rate by ~40% and cutting API token cost by 25% through context compression.</li>
-                    <li><strong>AI Voice Agents:</strong> Developed real-time AI voice agents integrated with Twilio and WebSockets, achieving sub-500ms end-to-end response latency for live conversational interactions.</li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* ── Robotics Club ── */}
-              <div class="timeline-item">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content card-glass">
-                  <div class="flex-between flex-wrap gap-2">
-                    <h3 class="job-title">Secretary (IT Department)</h3>
-                    <span class="job-date font-mono text-muted text-sm badge-small">Feb 2024 – Jun 2025</span>
-                  </div>
-                  <p class="company-text text-accent font-medium mb-3 mt-1">Robotics Club of BRAC University</p>
-                  <ul class="job-bullets">
-                    <li>Managed IT operations and provided technical support for workshops, events, and robotics competitions.</li>
-                    <li>Led digital initiatives and contributed to robotics projects, including an Arduino-based soccer robot.</li>
-                  </ul>
-                </div>
-              </div>
-
-            </div>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
+    </div>
+  </section>
 
-      {/* ── EDUCATION SECTION ── */}
-      <section class="section hidden-animate" id="education">
-        <div class="section-header text-center">
-          <p class="badge font-mono text-accent">Academic Background</p>
-          <h2 class="section-title">Education</h2>
-        </div>
+  {/* ── 9. EDUCATION ── */}
+  <section class="section" id="education">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">07 / Education</span>
+        <h2 class="section-title">Education</h2>
+      </div>
 
-        <div class="education-grid">
-
-          {/* ── University of Dhaka ── */}
-          <div class="edu-card card-glass">
-            <div class="edu-card-header">
-              <div class="edu-icon-wrap">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
+      <div class="edu-ledger">
+        {educationList.map((edu, idx) => (
+          <article class="edu-col" data-reveal style={`--reveal-delay: ${idx * 80}ms;`}>
+            <div class="edu-header">
+              <div>
+                <h3 class="edu-institution">{edu.institution}</h3>
+                <p class="edu-degree">{edu.degree}</p>
               </div>
-              <div class="edu-header-text">
-                <h3 class="edu-institution">University of Dhaka</h3>
-                <p class="edu-degree">Professional Master's Degree, Artificial Intelligence &amp; Data Engineering (PMAIDE)</p>
-                <span class="edu-date font-mono text-muted text-sm badge-small">Aug 2026 – Present</span>
-              </div>
-              <span class="edu-status-badge">● Ongoing</span>
+              <span class:list={['tag', { 'tag-accent': edu.status === 'Ongoing' }]}>
+                {edu.status}
+              </span>
             </div>
-            <div class="edu-tags">
-              <span class="edu-tag">Machine Learning</span>
-              <span class="edu-tag">Data Engineering</span>
-              <span class="edu-tag">AI Systems</span>
-              <span class="edu-tag">Deep Learning</span>
+            <div class="edu-meta">
+              <span>{edu.duration}</span>
+              <span>{edu.location}</span>
+              {edu.cgpa && <span>CGPA: {edu.cgpa}</span>}
             </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ── 10. CERTIFICATIONS & ACHIEVEMENTS ── */}
+  <section class="section" id="achievements">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">08 / Credentials</span>
+        <h2 class="section-title">Certifications, Leadership &amp; Competitions</h2>
+      </div>
+
+      <div class="cred-ledger">
+        {credentials.certifications.map((cert, idx) => (
+          <article class="cred-row" data-reveal style={`--reveal-delay: ${idx * 65}ms;`}>
+            <div>
+              <span class="exp-duration">{cert.duration}</span>
+              <p class="exp-location">{cert.issuer}</p>
+            </div>
+            <div>
+              <h3 style="font-size: 1.05rem; font-weight: 700;">{cert.title}</h3>
+              <p style="margin-top: 4px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent);">
+                {cert.highlight}
+              </p>
+              <p class="meta-inline" style="margin-top: 8px;">{cert.topics.join(' · ')}</p>
+            </div>
+          </article>
+        ))}
+
+        <article class="cred-row" data-reveal style="--reveal-delay: 130ms;">
+          <div>
+            <span class="exp-duration">{credentials.leadership.duration}</span>
+            <p class="exp-location">{credentials.leadership.organization}</p>
           </div>
-
-          {/* ── BRAC University ── */}
-          <div class="edu-card card-glass">
-            <div class="edu-card-header">
-              <div class="edu-icon-wrap">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
-              </div>
-              <div class="edu-header-text">
-                <h3 class="edu-institution">BRAC University</h3>
-                <p class="edu-degree">Bachelor of Science, Computer Science</p>
-                <span class="edu-date font-mono text-muted text-sm badge-small">Jun 2021 – Oct 2025</span>
-              </div>
-              <span class="edu-status-badge edu-status-badge--done">✓ Completed</span>
-            </div>
-
-            <div class="edu-highlights">
-              <div class="edu-highlight-item">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span><strong>Secretary (IT)</strong> — Robotics Club of BRAC University</span>
-              </div>
-              <div class="edu-highlight-item">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>3rd &amp; 5th place — National Robotics Competitions</span>
-              </div>
-              <div class="edu-highlight-item">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <span>Organised technical workshops, hackathons &amp; peer mentoring sessions</span>
-              </div>
-              <div class="edu-highlight-item">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                <span>Specialised in <strong>AI</strong> and core <strong>Machine Learning</strong> frameworks</span>
-              </div>
-            </div>
-
-            <div class="edu-tags">
-              <span class="edu-tag">Python</span>
-              <span class="edu-tag">Team Leadership</span>
-              <span class="edu-tag">Robotics</span>
-              <span class="edu-tag">AI/ML</span>
-              <span class="edu-tag">Software Architecture</span>
-              <span class="edu-tag">Algorithms</span>
-            </div>
+          <div>
+            <h3 style="font-size: 1.05rem; font-weight: 700;">{credentials.leadership.role}</h3>
+            <ul class="bullet-list" style="margin-top: 8px;">
+              {credentials.leadership.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
           </div>
+        </article>
 
-        </div>
-      </section>
+        <article class="cred-row" data-reveal style="--reveal-delay: 195ms;">
+          <div>
+            <span class="exp-duration">Competitions</span>
+            <p class="exp-location">National Robotics</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            {credentials.competitions.map((comp) => (
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+                <span>
+                  <strong style="font-size: 0.94rem;">{comp.event}</strong>
+                  <span style="font-size: 0.84rem; color: var(--text-muted);"> — {comp.organizer}</span>
+                </span>
+                <span class="tag tag-accent">{comp.award}</span>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-      {/* ── PROJECTS SECTION ── */}
-      <section class="section hidden-animate" id="projects">
-        <Projects client:visible />
-      </section>
-
-
-
-    </main>
-
-    {/* ── CONTACT SECTION ── */}
-    <section class="section hidden-animate" id="contact" style="padding-bottom: 0;">
-      <div class="section-header text-center">
-        <p class="badge font-mono text-accent">Contact Me</p>
-        <h2 class="section-title">Let's Work Together on Your Next Project</h2>
-        <p class="text-muted mx-auto max-w-lg mt-4">
-          Have an idea you want to bring to life? I'm here to help you create something amazing. Get in touch and let's discuss how we can make your vision a reality.
+  {/* ── 11. CONTACT SECTION ── */}
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="section-header-stack" data-reveal>
+        <span class="section-eyebrow">09 / Contact</span>
+        <h2 class="section-title">Let's Build Something Meaningful</h2>
+        <p class="section-lead">
+          I am interested in opportunities where I can contribute to intelligent systems, scalable software, and impactful product development. Feel free to reach out regarding engineering roles, technical collaborations, or innovative AI projects.
         </p>
       </div>
 
-      <div class="contact-layout">
-        {/* Left: Direct Links */}
-        <div class="contact-links-column">
-          <h3 class="contact-column-title">Feel free to reach out directly...</h3>
-          <div class="contact-cards">
-
-            <a href="https://linkedin.com/in/mirza-shafi" target="_blank" rel="noreferrer" class="contact-card card-glass">
-              <div class="contact-icon">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                  <rect x="2" y="9" width="4" height="12"></rect>
-                  <circle cx="4" cy="4" r="2"></circle>
-                </svg>
-              </div>
-              <div>
-                <h4>LinkedIn</h4>
-                <p>Connect with me on LinkedIn</p>
-              </div>
-            </a>
-
-            <a href="https://github.com/mirza-shafi" target="_blank" rel="noreferrer" class="contact-card card-glass">
-              <div class="contact-icon">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                </svg>
-              </div>
-              <div>
-                <h4>GitHub</h4>
-                <p>Check out my repositories</p>
-              </div>
-            </a>
-
-            <a href="https://wa.me/8801938820835" target="_blank" rel="noreferrer" class="contact-card card-glass">
-              <div class="contact-icon">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-                </svg>
-              </div>
-              <div>
-                <h4>WhatsApp</h4>
-                <p>Chat with me on WhatsApp</p>
-              </div>
-            </a>
-
-            <a href="https://mail.google.com/mail/?view=cm&to=mirza.md.shafi.uddin@gmail.com" target="_blank" rel="noreferrer" class="contact-card card-glass">
-              <div class="contact-icon">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </div>
-              <div>
-                <h4>Email</h4>
-                <p>mirza.md.shafi.uddin@gmail.com</p>
-              </div>
-            </a>
-
-            <a href="https://pub-2e228f0de4e14489b5acc58b8a133c05.r2.dev/cv/Mirza_Md_Shafi_Uddin_AI_Engineer_CV.pdf" target="_blank" class="contact-card card-glass">
-              <div class="contact-icon">
-                <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-              </div>
-              <div>
-                <h4>Download CV</h4>
-                <p>Get my latest resume as PDF</p>
-              </div>
-            </a>
-
-            <div class="contact-info-card card-glass">
-              <h4 class="mb-3 font-bold">Quick Response</h4>
-              <p class="text-muted text-sm mb-4">
-                I typically respond to messages within 24 hours. For urgent inquiries, feel free to reach out on WhatsApp for faster communication.
+      <div class="contact-grid">
+        <div data-reveal>
+          {siteConfig.availability.active && (
+            <div style="margin-bottom: 24px;">
+              <span class="availability-pill" style="margin-bottom: 10px;">
+                <span class="status-dot status-dot-pulse" aria-hidden="true"></span>
+                {siteConfig.availability.statusLabel}
+              </span>
+              <p style="font-size: 0.92rem; color: var(--text-secondary);">
+                {siteConfig.availability.detail}
               </p>
-              <p class="text-muted text-sm">
-                Whether you're looking to collaborate on a project, need technical consultation, or just want to connect, I'm always open to meaningful conversations. Let's build something amazing together!
+              <p class="meta-inline" style="margin-top: 8px;">
+                {siteConfig.availability.targetRoles.join(' · ')}
               </p>
             </div>
+          )}
 
+          <div class="contact-list">
+            <a href={`mailto:${siteConfig.email}`} class="contact-item link-arrow">
+              <div>
+                <span class="contact-item-label">Email</span>
+                <span class="contact-item-value">{siteConfig.email}</span>
+              </div>
+              <span class="arrow-ext" style="color: var(--text-muted);" aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="contact-item link-arrow"
+              data-track="linkedin_click"
+              data-track-label="contact"
+            >
+              <div>
+                <span class="contact-item-label">LinkedIn</span>
+                <span class="contact-item-value">linkedin.com/in/mirza-shafi</span>
+              </div>
+              <span class="arrow-ext" style="color: var(--text-muted);" aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="contact-item link-arrow"
+              data-track="github_click"
+              data-track-label="contact"
+            >
+              <div>
+                <span class="contact-item-label">GitHub</span>
+                <span class="contact-item-value">github.com/mirza-shafi</span>
+              </div>
+              <span class="arrow-ext" style="color: var(--text-muted);" aria-hidden="true">↗</span>
+            </a>
+
+            <div class="contact-item">
+              <div>
+                <span class="contact-item-label">Location</span>
+                <span class="contact-item-value">{siteConfig.location}</span>
+              </div>
+            </div>
+
+            <a
+              href={defaultResume.url}
+              download={defaultResume.filename}
+              target="_blank"
+              rel="noreferrer"
+              class="contact-item"
+              data-track="resume_download"
+              data-track-label="contact"
+            >
+              <div>
+                <span class="contact-item-label">Resume (PDF)</span>
+                <span class="contact-item-value">{defaultResume.filename}</span>
+              </div>
+              <span style="color: var(--accent); font-weight: 600; font-size: 0.84rem;">Download ↓</span>
+            </a>
           </div>
         </div>
 
-        {/* Right: Contact Form */}
-        <div class="contact-form-column card-glass">
-          <div class="form-header text-center">
-            <div class="form-icon-circle mx-auto mb-4">
-              <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
-            </div>
-            <h3 class="mb-2 font-bold" style="font-size: 1.5rem;">Let's Build Something Smart</h3>
-            <p class="text-muted text-sm">Tell me about your AI project idea and I'll get back to you within 24 hours.</p>
-          </div>
+        <div class="card" data-reveal style="--reveal-delay: 80ms;">
+          <h3 style="font-size: 1.08rem; font-weight: 700; margin-bottom: 4px;">Direct Message</h3>
+          <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 20px;">
+            Priority response for engineering roles and technical interviews.
+          </p>
           <ContactForm client:visible />
         </div>
-
       </div>
-    </section>
-
-    {/* ── FOOTER ── */}
-    <footer class="footer-mini text-center text-muted border-t pt-6 pb-6 border-gray-800 text-sm mt-12">
-      <p>© 2026 Mirza Shafi. All rights reserved.</p>
-    </footer>
-
-  </div>
-
-  {/* Scroll animation observer — runs once on load */}
-  <script>
-    function initScrollAnimations() {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) entry.target.classList.add('show-animate');
-          });
-        },
-        { threshold: 0.1 }
-      );
-      document.querySelectorAll('.hidden-animate').forEach(el => observer.observe(el));
-    }
-
-    function initTypewriter() {
-      const el = document.getElementById('typewriter-title');
-      if (!el || el.dataset.typed) return;
-      el.dataset.typed = 'true';
-
-      const lines = ['Hello,', 'I am MIRZA SHAFI'];
-      let lineIdx = 0, charIdx = 0;
-
-      // Add cursor
-      const cursor = document.createElement('span');
-      cursor.className = 'typewriter-cursor';
-      cursor.textContent = '|';
-      el.appendChild(cursor);
-
-      function type() {
-        if (lineIdx >= lines.length) {
-          // Done typing — keep cursor blinking for a bit, then hide
-          setTimeout(() => cursor.classList.add('typewriter-cursor--hide'), 2000);
-          return;
-        }
-
-        const line = lines[lineIdx];
-        if (charIdx === 0 && lineIdx > 0) {
-          el.insertBefore(document.createElement('br'), cursor);
-        }
-
-        if (charIdx < line.length) {
-          const char = line[charIdx];
-          if (char === ' ') {
-            // Insert a real space that won't collapse
-            const spaceNode = document.createTextNode('\u00A0');
-            el.insertBefore(spaceNode, cursor);
-          } else {
-            const span = document.createElement('span');
-            span.className = 'typewriter-char';
-            span.textContent = char;
-            el.insertBefore(span, cursor);
-          }
-          charIdx++;
-          setTimeout(type, 70 + Math.random() * 40);
-        } else {
-          lineIdx++;
-          charIdx = 0;
-          setTimeout(type, 300);
-        }
-      }
-
-      // Start typing after hero section fades in
-      const heroObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            heroObserver.disconnect();
-            setTimeout(type, 600);
-          }
-        });
-      }, { threshold: 0.1 });
-
-      const heroSection = document.getElementById('home');
-      if (heroSection) heroObserver.observe(heroSection);
-    }
-
-    // Run on first load
-    initScrollAnimations();
-    initTypewriter();
-    // Also run after any client-side navigation (Astro View Transitions)
-    document.addEventListener('astro:page-load', () => {
-      initScrollAnimations();
-      initTypewriter();
-    });
-  </script>
+    </div>
+  </section>
 </Layout>

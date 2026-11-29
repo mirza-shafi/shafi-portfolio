@@ -1,0 +1,243 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import { projects, siteConfig, type ProjectItem } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  return projects
+    .filter((p) => p.hasCaseStudy && !p.isFlagship && p.caseStudy)
+    .map((project) => ({
+      params: { slug: project.slug },
+      props: { project },
+    }));
+}
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+const cs = project.caseStudy!;
+
+const projectSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: project.title,
+  description: project.shortDesc,
+  url: `${siteConfig.siteUrl}/projects/${project.slug}`,
+  codeRepository: project.githubUrl || undefined,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.name,
+  },
+};
+---
+
+<Layout
+  title={`${project.title} — Case Study | ${siteConfig.name}`}
+  description={project.shortDesc}
+  canonicalPath={`/projects/${project.slug}`}
+  ogImage={project.image || siteConfig.seo.ogImage}
+  ogType="article"
+  jsonLd={projectSchema}
+  activeNav="projects"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.title}</span>
+      </nav>
+
+      <div class="flagship-badges">
+        <span class="tag tag-accent">{project.category}</span>
+        <span class="tag">{project.projectType}</span>
+      </div>
+
+      <h1 class="hero-name" style="font-size: clamp(1.9rem, 3.4vw, 2.6rem);">{project.title}</h1>
+      <p class="hero-role" style="margin-top: 6px;">{project.subtitle}</p>
+      <p class="section-lead" style="max-width: 760px;">{project.shortDesc}</p>
+
+      <div class="flagship-actions">
+        {project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="btn btn-primary"
+            data-track="github_click"
+            data-track-label={project.slug}
+          >
+            View GitHub Repository ↗
+          </a>
+        )}
+        {project.demoUrl && (
+          <a
+            href={project.demoUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="btn btn-secondary"
+          >
+            Open Live Demo ↗
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <div class="container case-study-grid">
+    <article class="case-content">
+      {project.image && (
+        <div class="flagship-media">
+          <img
+            src={project.image}
+            alt={project.imageAlt}
+            width="960"
+            height="540"
+            fetchpriority="high"
+          />
+        </div>
+      )}
+
+      <section class="case-block">
+        <h2>Project Overview</h2>
+        <p>{cs.overview}</p>
+      </section>
+
+      <section class="case-block">
+        <h2>Problem Statement</h2>
+        <p>{cs.problem}</p>
+      </section>
+
+      <section class="case-block">
+        <h2>Engineering Solution</h2>
+        <p>{cs.solution}</p>
+      </section>
+
+      <section class="case-block">
+        <h2>My Contributions</h2>
+        <ul class="bullet-list">
+          {cs.contributions.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="case-block">
+        <h2>System Architecture</h2>
+        <p>{cs.architectureSummary}</p>
+        {cs.architectureNodes && (
+          <ArchitectureDiagram
+            layers={cs.architectureNodes.map((n) => ({ title: n.layer, items: n.items }))}
+            caption={`${project.title} component flow`}
+          />
+        )}
+      </section>
+
+      <section class="case-block">
+        <h2>Implementation Details</h2>
+        <ul class="bullet-list">
+          {cs.implementationDetails.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="case-block">
+        <h2>Engineering Challenges</h2>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          {cs.challenges.map((ch) => (
+            <div class="card">
+              <h3 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px;">{ch.title}</h3>
+              <p style="margin-bottom: 0; font-size: 0.92rem;">{ch.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {project.videoUrl && (
+        <section class="case-block">
+          <h2>Demonstration Walkthrough</h2>
+          <div class="flagship-media">
+            <video
+              src={project.videoUrl}
+              controls
+              preload="metadata"
+              playsinline
+              style="width: 100%; display: block;"
+            />
+          </div>
+        </section>
+      )}
+
+      <section class="case-block">
+        <h2>Verified Results</h2>
+        <ul class="bullet-list">
+          {cs.verifiedResults.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="case-block">
+        <h2>Future Improvements</h2>
+        <ul class="bullet-list">
+          {cs.futureImprovements.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </article>
+
+    <aside class="case-sidebar" aria-label="Case study metadata">
+      <div class="card">
+        <h3 style="font-size: 0.92rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px;">
+          Details
+        </h3>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Category</span>
+          <span class="sidebar-val">{project.category}</span>
+        </div>
+        <div class="sidebar-row">
+          <span class="sidebar-label">Type</span>
+          <span class="sidebar-val">{project.projectType}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 0.92rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 12px;">
+          Technology Stack
+        </h3>
+        <div class="tag-list">
+          {project.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+      </div>
+
+      {project.githubUrl && (
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="btn btn-primary w-full"
+          data-track="github_click"
+          data-track-label={`${project.slug}_sidebar`}
+        >
+          GitHub Repository ↗
+        </a>
+      )}
+      {project.demoUrl && (
+        <a href={project.demoUrl} target="_blank" rel="noreferrer" class="btn btn-secondary w-full">
+          Live Demo ↗
+        </a>
+      )}
+      <a href="/projects" class="btn btn-ghost w-full">
+        ← All Projects
+      </a>
+    </aside>
+  </div>
+</Layout>

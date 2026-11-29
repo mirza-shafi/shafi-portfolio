@@ -1,0 +1,39 @@
+---
+import { siteConfig } from '../data/portfolio';
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="footer-name">{siteConfig.name}</a>
+      <p class="footer-tagline">
+        {siteConfig.primaryTitle} · {siteConfig.location}
+      </p>
+    </div>
+
+    <div class="footer-links-group">
+      <div class="footer-col">
+        <span class="footer-col-title">Navigation</span>
+        <a href="/#about">About</a>
+        <a href="/#experience">Experience</a>
+        <a href="/projects">All Projects</a>
+        <a href="/projects/nairochat">NairoChat Case Study</a>
+        <a href="/research">Research</a>
+        <a href="/resume">Resume</a>
+      </div>
+
+      <div class="footer-col">
+        <span class="footer-col-title">Connect</span>
+        <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer" data-track="github_click" data-track-label="footer">GitHub</a>
+        <a href={siteConfig.linkedinUrl} target="_blank" rel="noreferrer" data-track="linkedin_click" data-track-label="footer">LinkedIn</a>
+        <a href={siteConfig.nairoChatUrl} target="_blank" rel="noreferrer" data-track="nairochat_click" data-track-label="footer">NairoChat</a>
+        <a href={`mailto:${siteConfig.email}`}>Email</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {new Date().getFullYear()} {siteConfig.name}. Built with Astro.</p>
+    <a href="#top" class="footer-top-link">Back to top ↑</a>
+  </div>
+</footer>

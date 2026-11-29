@@ -1,13 +1,68 @@
 ---
+import { siteConfig } from '../data/portfolio';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
 export interface Props {
   title?: string;
   description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  activeNav?: string;
 }
 
 const {
-  title = 'Shafi | AI Engineer',
-  description = 'Mirza Shafi — Passionate AI Engineer & Full-Stack Developer building intelligent workflows, LLM integrations, and SaaS solutions.',
+  title = siteConfig.seo.defaultTitle,
+  description = siteConfig.seo.defaultDescription,
+  canonicalPath = Astro.url.pathname,
+  ogImage = siteConfig.seo.ogImage,
+  ogType = 'website',
+  jsonLd,
+  activeNav = '',
 } = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage
+  : new URL(ogImage, siteConfig.siteUrl).toString();
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: siteConfig.name,
+  jobTitle: siteConfig.primaryTitle,
+  url: siteConfig.siteUrl,
+  email: `mailto:${siteConfig.email}`,
+  image: siteConfig.profileImage,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Dhaka',
+    addressCountry: 'BD',
+  },
+  sameAs: [siteConfig.githubUrl, siteConfig.linkedinUrl, siteConfig.nairoChatUrl],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'BRAC University' },
+    { '@type': 'CollegeOrUniversity', name: 'University of Dhaka' },
+  ],
+  knowsAbout: [
+    'Generative AI',
+    'Retrieval-Augmented Generation',
+    'AI Agents',
+    'Python',
+    'FastAPI',
+    'Microservices Architecture',
+    'Software Engineering',
+  ],
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [personSchema, ...jsonLd]
+    : [personSchema, jsonLd]
+  : [personSchema];
 ---
 
 <!doctype html>
@@ -15,23 +70,94 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" href="/favicon.png" />
+
+    {/* Open Graph */}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:site_name" content={siteConfig.name} />
+
+    {/* Twitter Card */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* Optimized Font Loading: Geist Sans & Geist Mono */}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-    {/* Prevent flash of wrong theme — runs before paint */}
-    <script is:inline>
-      (function () {
-        const saved = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', saved);
-        document.documentElement.className = saved;
-      })();
-    </script>
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
   </head>
   <body>
-    <slot />
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Navbar activeNav={activeNav} />
+    <main id="main-content" class="site-main">
+      <slot />
+    </main>
+    <Footer />
+
+    {/* Privacy-conscious click tracking + progressive scroll reveal */}
+    <script>
+      import { trackEvent, type AnalyticsEventName } from '../utils/analytics';
+
+      trackEvent('page_view', { path: window.location.pathname });
+
+      document.addEventListener('click', (event) => {
+        const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-track]');
+        if (!target) return;
+        const name = target.dataset.track as AnalyticsEventName | undefined;
+        if (!name) return;
+        const label = target.dataset.trackLabel || '';
+        trackEvent(name, label ? { label } : {});
+      });
+
+      // Lightweight progressive-enhancement scroll reveals (safe if JS fails or reduced motion is on)
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+
+      if (!prefersReduced && 'IntersectionObserver' in window && revealEls.length > 0) {
+        revealEls.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.92) {
+            el.classList.add('reveal-pending');
+          }
+        });
+
+        const revealObserver = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const target = entry.target as HTMLElement;
+                target.classList.remove('reveal-pending');
+                target.classList.add('reveal-visible');
+                obs.unobserve(target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+
+        revealEls.forEach((el) => {
+          if (el.classList.contains('reveal-pending')) {
+            revealObserver.observe(el);
+          }
+        });
+      }
+    </script>
   </body>
 </html>

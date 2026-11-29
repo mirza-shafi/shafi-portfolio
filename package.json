@@ -14,6 +14,7 @@
     "@astrojs/vercel": "latest",
     "@emailjs/browser": "^4.4.1",
     "astro": "latest",
+    "motion": "^14.14.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   }

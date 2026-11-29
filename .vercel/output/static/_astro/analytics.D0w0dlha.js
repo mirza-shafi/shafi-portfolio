@@ -1,0 +1,1 @@
+function e(e,t={}){if(!(typeof window>`u`))try{let n=window;typeof n.va==`function`&&n.va(`event`,{name:e,...t}),typeof n.plausible==`function`&&n.plausible(e,{props:t})}catch{}}export{e as t};

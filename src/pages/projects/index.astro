@@ -1,0 +1,74 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects, siteConfig } from '../../data/portfolio';
+
+const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category)))];
+---
+
+<Layout
+  title={`Projects | ${siteConfig.name}`}
+  description="Engineering projects, production RAG systems, multi-tenant SaaS architecture, and full-stack applications built by Mirza Md. Shafi Uddin."
+  canonicalPath="/projects"
+  activeNav="projects"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Projects</span>
+      </nav>
+      <span class="section-eyebrow">Engineering Portfolio</span>
+      <h1 class="section-title">All Projects &amp; Technical Case Studies</h1>
+      <p class="section-lead">
+        A complete archive of commercial SaaS architecture, production RAG pipelines, ML services, automation workflows, and full-stack applications.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 40px;">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter projects by category">
+        {categories.map((category, idx) => (
+          <button
+            type="button"
+            class:list={['filter-btn', { 'is-active': idx === 0 }]}
+            data-filter={category}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      <div class="projects-grid" id="all-projects-grid">
+        {projects.map((project, idx) => (
+          <ProjectCard project={project} index={idx} />
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#all-projects-grid [data-category]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter || 'All';
+
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+
+      cards.forEach((card) => {
+        const match = selected === 'All' || card.dataset.category === selected;
+        card.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>

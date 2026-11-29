@@ -1,0 +1,93 @@
+---
+import type { ProjectItem } from '../data/portfolio';
+
+export interface Props {
+  project: ProjectItem;
+  index?: number;
+  bentoWide?: boolean;
+}
+
+const { project, index = 0, bentoWide = false } = Astro.props;
+const visibleTags = project.tags.slice(0, 6);
+---
+
+<article
+  class:list={['project-card', { 'project-card-bento-wide': bentoWide }]}
+  data-category={project.category}
+  data-reveal
+  style={`--reveal-delay: ${Math.min(index, 5) * 65}ms;`}
+>
+  <div class="project-thumb">
+    {project.image ? (
+      <img
+        src={project.image}
+        alt={project.imageAlt}
+        loading="lazy"
+        decoding="async"
+        width="800"
+        height="450"
+      />
+    ) : (
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:var(--text-tag);">
+        {project.title}
+      </div>
+    )}
+  </div>
+
+  <div class="project-body">
+    <div class="project-meta-top">
+      <span>{project.category}</span>
+      <span style="color: var(--text-muted);">{project.projectType}</span>
+    </div>
+
+    <h3 class="project-title">{project.title}</h3>
+    <p class="project-desc">{project.shortDesc}</p>
+
+    {project.achievements.length > 0 && (
+      <ul class="project-achievements">
+        {project.achievements.slice(0, bentoWide ? 3 : 2).map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )}
+
+    <p class="project-stack-line">{visibleTags.join(' · ')}</p>
+
+    <div class="project-links">
+      {project.hasCaseStudy && (
+        <a
+          href={`/projects/${project.slug}`}
+          class="inline-link link-arrow"
+          data-track="case_study_visit"
+          data-track-label={project.slug}
+        >
+          Read case study <span class="arrow-right" aria-hidden="true">→</span>
+        </a>
+      )}
+      {project.githubUrl && (
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="social-link link-arrow"
+          data-track="github_click"
+          data-track-label={project.slug}
+        >
+          GitHub <span class="arrow-ext" aria-hidden="true">↗</span>
+        </a>
+      )}
+      {project.demoUrl && (
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="social-link link-arrow"
+          data-track={project.slug === 'nairochat' ? 'nairochat_click' : 'case_study_visit'}
+          data-track-label={`${project.slug}_demo`}
+        >
+          Live demo <span class="arrow-ext" aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

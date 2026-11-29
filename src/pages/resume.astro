@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { siteConfig } from '../data/portfolio';
+
+const defaultResume = siteConfig.resumes.find((r) => r.isDefault) ?? siteConfig.resumes[0];
+const specializedResumes = siteConfig.resumes.filter((r) => !r.isDefault);
+---
+
+<Layout
+  title={`Resume | ${siteConfig.name}`}
+  description="Preview and download the latest verified engineering resume of Mirza Md. Shafi Uddin — AI & Software Engineer."
+  canonicalPath="/resume"
+  activeNav="resume"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Resume</span>
+      </nav>
+
+      <span class="section-eyebrow">Curriculum Vitae</span>
+      <h1 class="section-title">{siteConfig.name} — Resume</h1>
+      <p class="section-lead">
+        Preview the latest verified PDF below or download a local copy directly. Permanent URL: <code>{siteConfig.siteUrl}/resume</code>
+      </p>
+
+      <div class="flagship-actions">
+        <a
+          href={defaultResume.url}
+          download={defaultResume.filename}
+          target="_blank"
+          rel="noreferrer"
+          class="btn btn-primary"
+          data-track="resume_download"
+          data-track-label="resume_page_primary"
+        >
+          Download {defaultResume.filename} ↓
+        </a>
+        <a
+          href={defaultResume.url}
+          target="_blank"
+          rel="noreferrer"
+          class="btn btn-secondary"
+        >
+          Open PDF in New Tab ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 36px;">
+    <div class="container" style="display: flex; flex-direction: column; gap: 36px;">
+      <div class="resume-frame-wrap">
+        <iframe
+          src={`${defaultResume.url}#view=FitH`}
+          title={`${siteConfig.name} Resume PDF Preview`}
+          class="resume-frame"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 1.12rem; font-weight: 700; margin-bottom: 6px;">
+          Role-Focused Resume Tracks
+        </h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">
+          My primary verified CV covers my full AI, backend, and software engineering background. Role-tailored editions can be enabled directly from centralized portfolio config.
+        </p>
+
+        <div class="skills-grid">
+          {specializedResumes.map((variant) => (
+            <div class="focus-item">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <h3>{variant.label}</h3>
+                <span class="tag">{variant.available ? 'Ready' : 'Uses Primary CV'}</span>
+              </div>
+              <p>{variant.role}</p>
+              <a
+                href={variant.url}
+                download={variant.filename}
+                target="_blank"
+                rel="noreferrer"
+                class="social-link"
+                style="margin-top: 10px; font-size: 0.82rem; color: var(--accent);"
+                data-track="resume_download"
+                data-track-label={variant.id}
+              >
+                Download PDF ↓
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

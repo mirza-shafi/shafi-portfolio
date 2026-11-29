@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { researchData, siteConfig } from '../data/portfolio';
+---
+
+<Layout
+  title={`Research & Thesis | ${siteConfig.name}`}
+  description="Undergraduate thesis at BRAC University: The Exiled Prince — a human-centered digital game promoting cybersecurity awareness among non-CS university students in Bangladesh."
+  canonicalPath="/research"
+  activeNav="research"
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Research</span>
+      </nav>
+
+      <div class="flagship-badges">
+        <span class="tag tag-accent">{researchData.type}</span>
+        <span class="tag">{researchData.institution}</span>
+        <span class="tag">{researchData.status}</span>
+      </div>
+
+      <h1 class="section-title" style="max-width: 900px;">{researchData.title}</h1>
+      <div class="tag-list" style="margin-top: 18px;">
+        {researchData.focusAreas.map((area) => (
+          <span class="tag">{area}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display: flex; flex-direction: column; gap: 40px;">
+      <div class="card">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 12px;">Abstract &amp; Context</h2>
+        {researchData.summary.map((para) => (
+          <p style="color: var(--text-secondary); margin-bottom: 12px;">{para}</p>
+        ))}
+        <p style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono); margin-top: 8px;">
+          Note: This work represents a completed undergraduate thesis at BRAC University. Public thesis PDF, presentation slides, and demo links will be added upon formal release approval.
+        </p>
+      </div>
+
+      <div>
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 18px;">
+          Seven Cybersecurity Threat Areas
+        </h2>
+        <div class="skills-grid">
+          {researchData.cybersecurityTopics.map((topic, i) => (
+            <div class="card">
+              <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent);">
+                0{i + 1}
+              </span>
+              <h3 style="font-size: 1rem; font-weight: 700; margin-top: 4px; margin-bottom: 6px;">
+                {topic.name}
+              </h3>
+              <p style="font-size: 0.88rem; color: var(--text-secondary);">{topic.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 18px;">
+          Methodology &amp; Design Process
+        </h2>
+        <div class="two-col-grid">
+          {researchData.methodology.map((step) => (
+            <div class="card">
+              <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 8px;">{step.title}</h3>
+              <p style="font-size: 0.92rem; color: var(--text-secondary);">{step.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <a href="/#research" class="btn btn-secondary">← Back to Portfolio</a>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,36 @@
+---
+export interface Layer {
+  title: string;
+  items: string[];
+}
+
+export interface Props {
+  layers: Layer[];
+  caption?: string;
+}
+
+const { layers, caption } = Astro.props;
+---
+
+<figure class="arch-wrapper" aria-label={caption || 'System architecture diagram'}>
+  <div class="arch-diagram">
+    {layers.map((layer, index) => (
+      <div class="arch-layer">
+        <div class="arch-layer-header">
+          <span class="arch-layer-title">{layer.title}</span>
+          <span class="arch-layer-num">0{index + 1}</span>
+        </div>
+        <div class="arch-nodes">
+          {layer.items.map((item) => (
+            <div class="arch-node">{item}</div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  {caption && (
+    <figcaption style="margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); font-family: var(--font-mono);">
+      {caption}
+    </figcaption>
+  )}
+</figure>

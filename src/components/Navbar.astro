@@ -1,0 +1,218 @@
+---
+import { siteConfig } from '../data/portfolio';
+
+export interface Props {
+  activeNav?: string;
+}
+
+const { activeNav = '' } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+
+const navItems = [
+  { id: 'home', label: 'Home', href: isHome ? '#home' : '/' },
+  { id: 'about', label: 'About', href: isHome ? '#about' : '/#about' },
+  { id: 'experience', label: 'Experience', href: isHome ? '#experience' : '/#experience' },
+  { id: 'projects', label: 'Projects', href: isHome ? '#projects' : '/projects' },
+  { id: 'skills', label: 'Skills', href: isHome ? '#skills' : '/#skills' },
+  { id: 'research', label: 'Research', href: isHome ? '#research' : '/research' },
+  { id: 'contact', label: 'Contact', href: isHome ? '#contact' : '/#contact' },
+];
+---
+
+<header class="site-header" id="site-header">
+  <nav class="nav-inner container" aria-label="Primary navigation">
+    <a href="/" class="nav-brand" aria-label={`${siteConfig.name} — Home`}>
+      <span class="nav-brand-name">Mirza Shafi</span>
+      <span class="nav-brand-role">AI &amp; Software Engineer</span>
+    </a>
+
+    <ul class="nav-links" id="desktop-nav">
+      <span class="nav-active-indicator" id="nav-active-indicator" aria-hidden="true"></span>
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            data-nav-id={item.id}
+            class:list={['nav-link', { 'is-active': activeNav === item.id }]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="nav-actions">
+      <a
+        href="/resume"
+        class:list={['btn btn-primary btn-sm', { 'is-active-btn': activeNav === 'resume' }]}
+        data-track="resume_preview"
+        data-track-label="navbar"
+      >
+        Resume
+      </a>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <svg class="icon-menu" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+        <svg class="icon-close" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-drawer" id="mobile-nav-drawer" data-open="false" aria-hidden="true">
+    <div class="mobile-drawer-collapse">
+      <div class="container mobile-drawer-inner">
+        <ul class="mobile-nav-list">
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-nav-id={item.id}
+                class:list={['mobile-nav-link', { 'is-active': activeNav === item.id }]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/projects/nairochat" class="mobile-nav-link mobile-nav-highlight">
+              NairoChat Case Study →
+            </a>
+          </li>
+        </ul>
+        <div class="mobile-drawer-footer">
+          <a href="/resume" class="btn btn-primary w-full" data-track="resume_preview" data-track-label="mobile_nav">
+            View &amp; Download Resume
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* Scroll Progress Indicator (CSS scroll-driven with JS fallback) */}
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const desktopNav = document.getElementById('desktop-nav');
+  const indicator = document.getElementById('nav-active-indicator');
+  const progressBar = document.getElementById('scroll-progress-bar');
+
+  // Sticky navbar subtle scrolled state
+  const updateScrolled = () => {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 16);
+  };
+  updateScrolled();
+  window.addEventListener('scroll', updateScrolled, { passive: true });
+
+  // Scroll progress bar JS fallback for browsers without CSS scroll-driven animations
+  if (progressBar && !CSS.supports('animation-timeline', 'scroll()')) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+      const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+        progressBar.style.transform = `scaleX(${ratio})`;
+      };
+      updateProgress();
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress, { passive: true });
+    }
+  }
+
+  // Animated sliding active nav indicator
+  const positionIndicator = () => {
+    if (!desktopNav || !indicator) return;
+    const activeLink = desktopNav.querySelector<HTMLAnchorElement>('.nav-link.is-active');
+    if (!activeLink) {
+      indicator.style.opacity = '0';
+      return;
+    }
+    const navRect = desktopNav.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    const left = linkRect.left - navRect.left;
+    indicator.style.opacity = '1';
+    indicator.style.width = `${linkRect.width}px`;
+    indicator.style.transform = `translateX(${left}px)`;
+  };
+
+  requestAnimationFrame(positionIndicator);
+  window.addEventListener('resize', positionIndicator, { passive: true });
+
+  // Animated mobile drawer
+  if (toggleBtn && drawer) {
+    const setOpen = (open: boolean) => {
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      drawer.setAttribute('data-open', String(open));
+      drawer.setAttribute('aria-hidden', String(!open));
+      toggleBtn.classList.toggle('is-open', open);
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+      setOpen(!isOpen);
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+  }
+
+  // Active section highlighting on homepage
+  if (window.location.pathname === '/') {
+    const sectionIds = ['home', 'about', 'experience', 'projects', 'skills', 'research', 'contact'];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-id]');
+
+    const setActive = (id: string) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.navId === id);
+      });
+      positionIndicator();
+    };
+
+    if (sections.length > 0) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target?.id) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.2, 0.5] }
+      );
+
+      sections.forEach((section) => observer.observe(section));
+    }
+  }
+</script>
